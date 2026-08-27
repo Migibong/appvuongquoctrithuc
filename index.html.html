@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vương Quốc Tri Thức - Royal Edition</title>
+    
+    <!-- Thư viện -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Font chữ -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;700;800&family=Alata&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            font-family: 'Nunito', sans-serif; 
+            background-image: url('https://res.cloudinary.com/dxmptlk5g/image/upload/v1764078262/h%C3%ACnh_n%E1%BB%81n_%C4%91%C6%B0%E1%BB%9Dng_%C4%91%E1%BA%BFn_ng%C3%B4i_vua_yzcsfx.png'); 
+            background-size: cover; 
+            background-attachment: fixed; 
+            background-position: center; 
+        }
+        .font-playfair { font-family: 'Playfair Display', serif; }
+        .font-alata { font-family: 'Alata', sans-serif; }
+        
+        .glass-panel { background: rgba(255, 255, 255, 0.93); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); }
+        .glass-card { background: rgba(255, 255, 255, 0.98); box-shadow: 0 4px 15px rgba(0,0,0,0.08); border: 1px solid transparent; transition: all 0.3s ease; cursor: pointer; }
+        .glass-card:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.12); }
+        
+        .shiny-btn { position: relative; overflow: hidden; transition: all 0.3s ease; }
+        .shiny-btn::after { content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 100%); transform: skewX(-25deg); animation: shine 3s infinite; }
+        @keyframes shine { 100% { left: 125%; } }
+        
+        .animate-float { animation: float 4s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            box-shadow: 0 0 #fff, 0 0 #fff, 0 0 #fff, 0 0 #fff, 0 0 #fff, 0 0 #fff, 0 0 #fff, 0 0 #fff;
+            animation: fireworks 1.5s infinite;
+        }
+
+        @keyframes fireworks {
+            0% { transform: translateY(100vh); opacity: 1; }
+            50% { opacity: 1; }
+            100% { 
+                box-shadow: -120px -120px 0 2px #fff, 120px -120px 0 2px #fff, 120px 120px 0 2px #fff, -120px 120px 0 2px #fff, 0 -150px 0 2px #fff, 0 150px 0 2px #fff, 150px 0 0 2px #fff, -150px 0 0 2px #fff;
+                opacity: 0; 
+            }
+        }
+
+        .shuffle-item {
+            transition: transform 0.15s ease-in-out, opacity 0.15s ease-in-out;
+        }
+        
+        .podium-text-gold {
+            background: linear-gradient(to bottom, #ffffff 0%, #fef3c7 20%, #fbbf24 50%, #d97706 80%, #92400e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+            line-height: 2.2; 
+            padding-top: 20px;
+            padding-bottom: 5px;
+        }
+
+        .podium-text-red {
+            background: linear-gradient(to bottom, #fee2e2 0%, #ef4444 40%, #991b1b 80%, #450a0a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6));
+            line-height: 1.7;
+            padding-top: 10px;
+            padding-bottom: 5px;
+        }
+
+        .banner-title-hero {
+            background: linear-gradient(to bottom, #ffffff 0%, #fff9c4 40%, #fbc02d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 0px rgba(0,0,0,0.9)) drop-shadow(0 0 25px rgba(251, 191, 36, 0.4));
+            -webkit-text-stroke: 1px rgba(0,0,0,0.4);
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-40 font-black">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+        // --- GLOBAL HELPERS ---
+        const formatTime = (seconds) => {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        };
+
+        const getVNFullDate = (date) => {
+            const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+            const dd = String(date.getDate()).padStart(2, '0');
+            const mm = String(date.getMonth() + 1).padStart(2, '0');
+            const hh = String(date.getHours()).padStart(2, '0');
+            const min = String(date.getMinutes()).padStart(2, '0');
+            const ss = String(date.getSeconds()).padStart(2, '0');
+            return `${days[date.getDay()]}, ${dd}/${mm}/${date.getFullYear()} - ${hh}:${min}:${ss}`;
+        };
+
+        const getWeekRange = () => {
+            const now = new Date();
+            const day = now.getDay(); 
+            const diffToMonday = (day === 0 ? -6 : 1) - day;
+            const monday = new Date(now);
+            monday.setDate(now.getDate() + diffToMonday);
+            monday.setHours(0, 0, 0, 0);
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+            sunday.setHours(23, 59, 59, 999);
+            return { start: monday.getTime(), end: sunday.getTime() };
+        };
+
+        const getMonthRange = () => {
+            const now = new Date();
+            const firstDay = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+            const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+            return { start: firstDay.getTime(), end: lastDay.getTime() };
+        };
+
+        const Icon = ({ name, size = 20, className = "" }) => {
+            const ref = useRef(null);
+            useEffect(() => {
+                if (window.lucide && ref.current) {
+                    window.lucide.createIcons({
+                        root: ref.current,
+                        nameAttr: 'data-name',
+                        attrs: { width: size, height: size, class: className }
+                    });
+                }
+            }, [name, size, className]);
+            return <span ref={ref} className="inline-flex items-center justify-center pointer-events-none"><i data-name={name}></i></span>;
+        };
+
+        // --- CONSTANTS ---
+        const STORAGE_KEY = "vqtt_vFinal_students_v3"; 
+        const GROUP_STORAGE_KEY = "vqtt_vFinal_groups_v3";
+        const LEVEL_CONFIG_KEY = "vqtt_vFinal_levels";
+        const POOL_STORAGE_KEY = "vqtt_vFinal_pool";
+        const TIMER_SOUND_URL = "https://res.cloudinary.com/dxmptlk5g/video/upload/v1765181413/tieng_dong_ho_tich_tac_de_ngu_cho_be-www_tiengdong_com_leakiv.mp3";
+
+        const DEFAULT_LEVELS = [
+            { id: 'l1', name: "Dân thường", min: 0, borderColor: "#94a3b8", imageMale: "https://res.cloudinary.com/dxmptlk5g/image/upload/v1765956687/d%C3%A2n_th%C6%B0%E1%BB%9Dng_nam_jabiab.png", imageFemale: "https://res.cloudinary.com/dxmptlk5g/image/upload/v1765956678/d%C3%A2n_th%C6%B0%E1%BB%9Dng_n%E1%BB%AF_uebpdj.jpg" },
+            { id: 'l2', name: "Lính", min: 51, borderColor: "#22c55e", imageMale: "https://res.cloudinary.com/dxmptlk5g/image/upload/v1765957871/l%C3%ADnh_nam_ok_da332s.jpg", imageFemale: "https://res.cloudinary.com/dxmptlk5g/image/upload/v1765956687/l%C3%ADnh_n%E1%BB%AF_abmf4l.png" },
+            { id: 'l3', name: "Quan huyện", min: 101, borderColor: "#3b82f6", imageMale: "https://res.cloudinary.com/dxmptlk5g/image/upload/v1765956692/quan_nam_menyyt.png", imageFemale: "https://res.cloudinary.com/dxmptlk5g/image/upload/v1765956694/quan_n%E1%BB%AF_rmx5vz.png" },
+            { id: 'l4', name: "Tể tướng", min: 201, borderColor: "#ef4444", imageMale: "https://res.cloudinary.com/dxmptlk5g/image/upload/v1765957870/t%E1%BB%83_t%C6%B0%E1%BB%9Bng_nam_ok_pjygsz.jpg", imageFemale: "https://res.cloudinary.com/dxmptlk5g/image/upload/v1765956687/t%E1%BB%83_t%C6%B0%E1%BB%9Bng_n%E1%BB%AF_ho0jbz.png" },
+            { id: 'l5', name: "Vua", min: 401, borderColor: "#eab308", imageMale: "https://res.cloudinary.com/dxmptlk5g/image/upload/v1765956693/VUA_NAM_ycxnyr.png", imageFemale: "https://res.cloudinary.com/dxmptlk5g/image/upload/v1765956696/vua_n%E1%BB%AF_yazrk4.png" }
+        ];
+
+        const GROUP_THEMES = [
+            { bg: 'from-red-500 to-orange-600', border: 'border-red-400', accent: 'bg-red-50 text-red-600', shadow: 'shadow-red-200' },
+            { bg: 'from-blue-500 to-indigo-600', border: 'border-blue-400', accent: 'bg-blue-50 text-blue-600', shadow: 'shadow-blue-200' },
+            { bg: 'from-green-500 to-emerald-600', border: 'border-green-400', accent: 'bg-green-50 text-green-600', shadow: 'shadow-green-200' },
+            { bg: 'from-purple-500 to-violet-600', border: 'border-purple-400', accent: 'bg-purple-50 text-purple-600', shadow: 'shadow-purple-200' },
+            { bg: 'from-amber-500 to-yellow-600', border: 'border-amber-400', accent: 'bg-amber-50 text-amber-600', shadow: 'shadow-amber-200' },
+            { bg: 'from-cyan-500 to-teal-600', border: 'border-cyan-400', accent: 'bg-cyan-50 text-cyan-600', shadow: 'shadow-cyan-200' },
+            { bg: 'from-pink-500 to-rose-600', border: 'border-pink-400', accent: 'bg-pink-50 text-pink-600', shadow: 'shadow-pink-200' },
+            { bg: 'from-slate-600 to-slate-800', border: 'border-slate-400', accent: 'bg-slate-50 text-slate-700', shadow: 'shadow-slate-300' },
+            { bg: 'from-indigo-700 to-purple-900', border: 'border-indigo-400', accent: 'bg-indigo-50 text-indigo-700', shadow: 'shadow-indigo-300' },
+            { bg: 'from-lime-500 to-green-700', border: 'border-lime-400', accent: 'bg-lime-50 text-lime-600', shadow: 'shadow-lime-200' }
+        ];
+
+        function App() {
+            // --- STATE ---
+            const [students, setStudents] = useState(() => JSON.parse(localStorage.getItem(STORAGE_KEY)) || []);
+            const [groups, setGroups] = useState(() => JSON.parse(localStorage.getItem(GROUP_STORAGE_KEY)) || []);
+            const [levels, setLevels] = useState(() => JSON.parse(localStorage.getItem(LEVEL_CONFIG_KEY)) || DEFAULT_LEVELS);
+            const [pickerPool, setPickerPool] = useState(() => JSON.parse(localStorage.getItem(POOL_STORAGE_KEY)) || []);
+
+            const [saveStatus, setSaveStatus] = useState("Sẵn sàng");
+            const [newStudentName, setNewStudentName] = useState("");
+            const [newStudentGender, setNewStudentGender] = useState("male");
+            const [customInputs, setCustomInputs] = useState({});
+            const [pickerCount, setPickerCount] = useState(1);
+            const [pickerPicked, setPickerPicked] = useState([]);
+            const [isPicking, setIsPicking] = useState(false);
+            const [showPickerModal, setShowPickerModal] = useState(false);
+            const [pickerSelectedIds, setPickerSelectedIds] = useState([]);
+            const [pickerCustomInput, setPickerCustomInput] = useState(""); 
+            const [batchCustomInput, setBatchCustomInput] = useState(""); 
+
+            const [selectionActive, setSelectionActive] = useState(false);
+            const [selectedIds, setSelectedIds] = useState([]);
+            const [celebrationNames, setCelebrationNames] = useState([]); 
+            
+            const [rankingPeriod, setRankingPeriod] = useState('monthly'); 
+            const [showRankingIndividual, setShowRankingIndividual] = useState(false);
+            const [showRankingGroup, setShowRankingGroup] = useState(false);
+
+            const [showLevelSettings, setShowLevelSettings] = useState(false);
+            const [showGroupModal, setShowGroupModal] = useState(false);
+            const [showResetModal, setShowResetModal] = useState(false);
+            const [showDeleteAllModal, setShowDeleteAllModal] = useState(false);
+            const [newGroupName, setNewGroupName] = useState("");
+            const [groupSelectedStudents, setGroupSelectedStudents] = useState([]);
+
+            const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+            const [studentToDelete, setStudentToDelete] = useState(null);
+
+            const [realTime, setRealTime] = useState(new Date());
+
+            const timerRef = useRef(null);
+            const timerAudioRef = useRef(null); 
+            const [timerLeft, setTimerLeft] = useState(60);
+            const [inputMinutes, setInputMinutes] = useState(1);
+            const [inputSeconds, setInputSeconds] = useState(0);
+            const [isTimerRunning, setIsTimerRunning] = useState(false);
+
+            // --- PERSISTENCE & TIMER ---
+            useEffect(() => {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+                localStorage.setItem(GROUP_STORAGE_KEY, JSON.stringify(groups));
+                localStorage.setItem(LEVEL_CONFIG_KEY, JSON.stringify(levels));
+                localStorage.setItem(POOL_STORAGE_KEY, JSON.stringify(pickerPool));
+            }, [students, groups, levels, pickerPool]);
+
+            useEffect(() => {
+                const interval = setInterval(() => setRealTime(new Date()), 1000);
+                return () => clearInterval(interval);
+            }, []);
+
+            useEffect(() => {
+                if (isTimerRunning) {
+                    timerRef.current = setInterval(() => {
+                        setTimerLeft(p => {
+                            if (p <= 1) { 
+                                setIsTimerRunning(false); 
+                                if (timerAudioRef.current) { timerAudioRef.current.pause(); timerAudioRef.current.currentTime = 0; }
+                                playAudio("https://res.cloudinary.com/dxmptlk5g/video/upload/v1764079485/hieu_ung_am_thanh_chien_thang_z3fawl.mp3"); 
+                                return 0; 
+                            }
+                            return p - 1;
+                        });
+                    }, 1000);
+                } else if (timerRef.current) clearInterval(timerRef.current);
+                return () => { if (timerRef.current) clearInterval(timerRef.current); };
+            }, [isTimerRunning]);
+
+            // --- CORE LOGIC FUNCTIONS ---
+            const getLevelInfo = useCallback((score) => {
+                let current = levels[0];
+                for (let l of levels) { if (score >= l.min) current = l; }
+                const idx = levels.indexOf(current);
+                const next = levels[idx + 1];
+                let progress = 100;
+                if (next && next.min > current.min) {
+                    progress = Math.max(0, Math.min(100, ((score - current.min) / (next.min - current.min)) * 100));
+                }
+                return { ...current, progress, nextScore: next ? next.min : 'MAX' };
+            }, [levels]);
+
+            const getStudentImage = (score, gender) => {
+                const level = getLevelInfo(score);
+                return gender === 'female' ? (level.imageFemale || level.imageMale) : level.imageMale;
+            };
+
+            const getScoreInPeriod = useCallback((student, period) => {
+                const range = period === 'weekly' ? getWeekRange() : getMonthRange();
+                const logs = student.logs || [];
+                return logs
+                    .filter(log => log.timestamp >= range.start && log.timestamp <= range.end)
+                    .reduce((sum, log) => sum + log.delta, 0);
+            }, []);
+
+            const getGroupScoreInPeriod = useCallback((group, period) => {
+                return group.members.reduce((sum, mid) => {
+                    const s = students.find(item => item.id === mid);
+                    return sum + (s ? getScoreInPeriod(s, period) : 0);
+                }, 0);
+            }, [students, getScoreInPeriod]);
+
+            const getGroupLifetimeScore = useCallback((group) => {
+                return group.members.reduce((sum, mid) => {
+                    const s = students.find(item => item.id === mid);
+                    return sum + (s ? s.score : 0);
+                }, 0);
+            }, [students]);
+
+            const isStudentInAnyGroup = (id) => groups.some(g => g.members.includes(id));
+
+            // --- SORTING ---
+            const sortedStudentsRanking = useMemo(() => {
+                return [...students].sort((a, b) => getScoreInPeriod(b, rankingPeriod) - getScoreInPeriod(a, rankingPeriod));
+            }, [students, rankingPeriod, getScoreInPeriod]);
+
+            const sortedGroupsRanking = useMemo(() => {
+                return [...groups].sort((a, b) => getGroupScoreInPeriod(b, rankingPeriod) - getGroupScoreInPeriod(a, rankingPeriod));
+            }, [groups, rankingPeriod, getGroupScoreInPeriod]);
+
+            const sortedGroups = useMemo(() => {
+                return [...groups].sort((a, b) => b.id - a.id);
+            }, [groups]);
+
+            // --- ACTIONS ---
+            const playAudio = (url) => { if(!url) return; const audio = new Audio(url); audio.play().catch(e => console.log("Blocked", e)); };
+
+            const processBatchUpdate = (ids, delta) => {
+                if (ids.length === 0) return;
+                const timestamp = Date.now();
+                const newlyBecameKings = [];
+                let levelUpOccurred = false;
+
+                const nextStudents = students.map(s => {
+                    if (ids.includes(s.id)) {
+                        const oldInfo = getLevelInfo(s.score);
+                        const newScore = s.score + delta;
+                        const newInfo = getLevelInfo(newScore);
+                        const newLogs = [...(s.logs || []), { delta, timestamp }];
+                        if (delta > 0 && newInfo.name !== oldInfo.name) {
+                            levelUpOccurred = true;
+                            if (newInfo.name === "Vua") newlyBecameKings.push(s.name);
+                        }
+                        return { ...s, score: newScore, logs: newLogs };
+                    }
+                    return s;
+                });
+
+                setStudents(nextStudents);
+                if (newlyBecameKings.length > 0) {
+                    playAudio("https://res.cloudinary.com/dxmptlk5g/video/upload/v1764079511/nhac_nen_trao_giai_thuong_ddux3u.mp3");
+                    setCelebrationNames(newlyBecameKings);
+                } else if (levelUpOccurred) {
+                    playAudio("https://res.cloudinary.com/dxmptlk5g/video/upload/v1764079485/hieu_ung_am_thanh_chien_thang_z3fawl.mp3");
+                } else if (delta !== 0) {
+                    playAudio(delta > 0 ? "https://res.cloudinary.com/dxmptlk5g/video/upload/v1764079466/Am_thanh_Dung_lwbeeu.mp3" : "https://res.cloudinary.com/dxmptlk5g/video/upload/v1764079368/Am_thanh_tra_loi_sai_ncepbz.mp3");
+                }
+            };
+
+            const addStudent = () => {
+                if (!newStudentName.trim()) return;
+                const newId = Date.now();
+                setStudents(prev => [...prev, { id: newId, name: newStudentName.trim(), score: 0, gender: newStudentGender, logs: [] }]);
+                setPickerPool(p => [...p, newId]);
+                setNewStudentName("");
+            };
+
+            const requestDeleteStudent = (st) => {
+                setStudentToDelete(st);
+                setShowDeleteConfirm(true);
+            };
+
+            const confirmDeleteStudent = () => {
+                if (!studentToDelete) return;
+                const id = studentToDelete.id;
+                setStudents(prev => prev.filter(st => st.id !== id));
+                setGroups(prev => prev.map(g => ({ ...g, members: g.members.filter(m => m !== id) })));
+                setPickerPool(prev => prev.filter(pid => pid !== id));
+                setShowDeleteConfirm(false);
+                setStudentToDelete(null);
+            };
+
+            const updateScore = (id, delta) => {
+                if (selectionActive) { 
+                    setSelectedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+                    return; 
+                }
+                processBatchUpdate([id], delta);
+            };
+
+            const applyCustomScore = (id) => {
+                const val = parseInt(customInputs[id]);
+                if (isNaN(val)) return;
+                processBatchUpdate([id], val);
+                setCustomInputs(prev => ({...prev, [id]: ""}));
+            };
+
+            const handleBatchScoreUpdate = (delta) => processBatchUpdate(selectedIds, delta);
+            const applyBatchCustomScore = () => {
+                const val = parseInt(batchCustomInput);
+                if (isNaN(val) || selectedIds.length === 0) return;
+                processBatchUpdate(selectedIds, val);
+                setBatchCustomInput("");
+            };
+
+            const startTimerFn = () => {
+                if (timerLeft <= 0) setTimerLeft(inputMinutes * 60 + inputSeconds); 
+                setIsTimerRunning(true); 
+                if (!timerAudioRef.current) { 
+                    timerAudioRef.current = new Audio(TIMER_SOUND_URL); 
+                    timerAudioRef.current.loop = true; 
+                }
+                timerAudioRef.current.play().catch(e => console.log("Blocked", e));
+            };
+
+            const pauseTimerFn = () => {
+                setIsTimerRunning(false);
+                if (timerAudioRef.current) timerAudioRef.current.pause();
+            };
+
+            const resetTimerFn = () => {
+                setIsTimerRunning(false);
+                const total = inputMinutes * 60 + inputSeconds;
+                setTimerLeft(total);
+                if (timerAudioRef.current) {
+                    timerAudioRef.current.pause();
+                    timerAudioRef.current.currentTime = 0;
+                }
+            };
+
+            const pickRandom = () => {
+                if (students.length === 0) return;
+                let currentPool = pickerPool.filter(id => students.some(s => s.id === id));
+                const n = Math.min(Math.max(1, pickerCount), students.length);
+                if (currentPool.length < n) currentPool = students.map(s => s.id);
+                setIsPicking(true);
+                setShowPickerModal(true);
+                setPickerPicked([...students].sort(() => 0.5 - Math.random()).slice(0, n));
+                playAudio("https://res.cloudinary.com/dxmptlk5g/video/upload/v1765667409/%C3%A2m_thanh_v%C3%B2ng_quay_may_m%E1%BA%AFn_qxccw4.mp3");
+                let shuffleInterval = setInterval(() => {
+                    const randomSet = [...students].sort(() => 0.5 - Math.random()).slice(0, n);
+                    setPickerPicked(randomSet);
+                }, 100);
+                setTimeout(() => {
+                    clearInterval(shuffleInterval);
+                    const shuffled = [...currentPool].sort(() => 0.5 - Math.random());
+                    const selected = shuffled.slice(0, n);
+                    setPickerPool(currentPool.filter(id => !selected.includes(id)));
+                    const results = selected.map(id => students.find(s => s.id === id)).filter(Boolean);
+                    setPickerPicked(results);
+                    setPickerSelectedIds(selected);
+                    setIsPicking(false);
+                    playAudio("https://res.cloudinary.com/dxmptlk5g/video/upload/v1764079485/hieu_ung_am_thanh_chien_thang_z3fawl.mp3");
+                }, 2000);
+            };
+
+            const applyPickerCustomScore = () => {
+                const val = parseInt(pickerCustomInput);
+                if (isNaN(val) || pickerSelectedIds.length === 0) return;
+                processBatchUpdate(pickerSelectedIds, val);
+                setPickerCustomInput("");
+            };
+
+            const handlePickerBatchUpdate = (delta) => processBatchUpdate(pickerSelectedIds, delta);
+
+            const toggleTopIndividual = (period) => { setRankingPeriod(period); setShowRankingIndividual(true); playAudio("https://res.cloudinary.com/dxmptlk5g/video/upload/v1764079511/nhac_nen_trao_giai_thuong_ddux3u.mp3"); };
+            const toggleTopGroup = (period) => { setRankingPeriod(period); setShowRankingGroup(true); playAudio("https://res.cloudinary.com/dxmptlk5g/video/upload/v1764079511/nhac_nen_trao_giai_thuong_ddux3u.mp3"); };
+
+            const exportData = () => {
+                const data = { students, groups, levels, exportDate: new Date().toISOString() };
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `VQTT_Backup_${new Date().toLocaleDateString()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            };
+
+            const importData = (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (data.students) setStudents(data.students);
+                        if (data.groups) setGroups(data.groups);
+                        if (data.levels) setLevels(data.levels);
+                    } catch (error) { alert("File không hợp lệ!"); }
+                };
+                reader.readAsText(file);
+            };
+
+            const resetLevels = () => { if(window.confirm("Khôi phục?")) setLevels(DEFAULT_LEVELS); };
+
+            const handleAddGroup = () => { 
+                if(!newGroupName.trim()) return; 
+                setGroups(prev => [...prev, { id: Date.now(), name: newGroupName.trim(), members: [] }]); 
+                setNewGroupName(""); 
+            };
+
+            const handleDeleteGroup = (id) => {
+                if(window.confirm("Xóa biệt đội này?")) {
+                    setGroups(prev => prev.filter(g => g.id !== id));
+                }
+            };
+
+            const handleGroupScoreUpdate = (groupId, delta) => {
+                const group = groups.find(g => g.id === groupId);
+                if (group) processBatchUpdate(group.members, delta);
+            };
+
+            return (
+                <div className="max-w-7xl mx-auto">
+                    {/* HEADER */}
+                    <header className="sticky top-0 z-50 glass-panel shadow-sm py-3 px-6 mb-6 rounded-b-3xl flex justify-between items-center border-b border-indigo-100">
+                        <div className="flex items-center gap-4">
+                            <div className="w-14 h-14 rounded-full shadow-md border-2 border-yellow-400 overflow-hidden" style={{background: 'transparent'}}>
+                                <img src="https://res.cloudinary.com/dxmptlk5g/image/upload/v1764555143/%E1%BA%A2nh_b%C3%ACa_V%C6%B0%C6%A1ng_qu%E1%BB%91c_tri_th%E1%BB%A9c_slmm73.png" className="w-full h-full object-cover" alt="Logo"/>
+                            </div>
+                            <div className="flex flex-col">
+                                <h1 className="font-playfair text-xl md:text-2xl font-black bg-gradient-to-r from-red-600 to-indigo-600 bg-clip-text text-transparent uppercase tracking-tight leading-tight">VƯƠNG QUỐC TRI THỨC</h1>
+                                <div className="text-[10px] flex items-center gap-1 text-slate-500 font-bold uppercase font-mono tracking-tighter"><Icon name="cloud" size={10} /> {saveStatus}</div>
+                            </div>
+                        </div>
+                        <div className="hidden lg:flex flex-col items-end font-black">
+                            <div className="bg-indigo-600/10 px-4 py-1.5 rounded-2xl border border-indigo-100 shadow-sm flex items-center gap-3">
+                                <Icon name="calendar" size={16} className="text-indigo-600" />
+                                <span className="text-xs font-black text-slate-700 uppercase tracking-wide">{getVNFullDate(realTime)}</span>
+                            </div>
+                        </div>
+                    </header>
+
+                    <main className="px-4 space-y-6">
+                        <div className="relative h-[200px] rounded-[2.5rem] overflow-hidden shadow-xl border-4 border-white/60">
+                            <img src="https://res.cloudinary.com/dxmptlk5g/image/upload/v1764078860/h%C3%ACnh_n%E1%BB%81n_%C4%91%C6%B0%E1%BB%9Dng_%C4%91%E1%BA%BFn_ng%C3%B4i_vua_2_dzmsmy.png" className="w-full h-full object-cover animate-float" />
+                            <div className="absolute bottom-6 left-8">
+                                <h2 className="font-playfair text-4xl md:text-6xl font-black banner-title-hero uppercase italic tracking-tighter">Hào Khí Chiến Binh</h2>
+                            </div>
+                        </div>
+
+                        {/* ADD STUDENT */}
+                        <div className="bg-white/90 backdrop-blur p-3 rounded-[2rem] shadow-xl flex items-center gap-3 flex-wrap md:flex-nowrap border border-white">
+                            <input type="text" value={newStudentName} onChange={(e) => setNewStudentName(e.target.value)} placeholder="Tên học sinh mới..." className="flex-1 px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold outline-none shadow-inner" onKeyDown={e=>e.key==='Enter' && addStudent()}/>
+                            <div className="flex bg-slate-100 rounded-xl p-1 border">
+                                <button onClick={() => setNewStudentGender('male')} className={`px-5 py-2 text-xs font-bold rounded-lg transition ${newStudentGender==='male'?'bg-blue-500 text-white shadow-md':'text-slate-400'}`}>NAM</button>
+                                <button onClick={() => setNewStudentGender('female')} className={`px-5 py-2 text-xs font-bold rounded-lg transition ${newStudentGender==='female'?'bg-pink-500 text-white shadow-md':'text-slate-400'}`}>NỮ</button>
+                            </div>
+                            <button onClick={addStudent} className="bg-indigo-600 text-white px-8 py-2.5 rounded-2xl font-bold flex items-center gap-2 hover:bg-indigo-700 transition-all active:scale-95 shadow-md uppercase tracking-widest text-xs">Thêm</button>
+                        </div>
+
+                        {/* CLOCK & PICKER */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 font-black">
+                            <div className="bg-white/95 backdrop-blur p-6 rounded-[2rem] shadow-lg border border-slate-100 flex flex-col items-center">
+                                <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 flex gap-2"><Icon name="timer"/> Đồng hồ đếm giờ</h3>
+                                <div className="flex items-center gap-3 mb-4 w-full">
+                                    <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-lg border flex-1 justify-center shadow-inner font-black">
+                                        <input type="number" value={inputMinutes} onChange={(e)=>setInputMinutes(parseInt(e.target.value)||0)} className="w-12 text-center bg-transparent font-bold outline-none text-xl font-black" min="0" /> :
+                                        <input type="number" value={inputSeconds} onChange={(e)=>setInputSeconds(parseInt(e.target.value)||0)} className="w-12 text-center bg-transparent font-bold outline-none text-xl font-black" min="0" max="59" />
+                                    </div>
+                                    <button onClick={isTimerRunning?pauseTimerFn:startTimerFn} className={`px-6 py-2 rounded-xl font-bold text-white shadow-lg transition-all text-sm ${isTimerRunning ? 'bg-yellow-400 text-yellow-900' : 'bg-green-500'}`}>{isTimerRunning ? 'DỪNG' : 'CHẠY'}</button>
+                                    <button onClick={resetTimerFn} className="bg-slate-200 p-2.5 rounded-xl hover:bg-slate-300 transition shadow-sm font-black"><Icon name="rotate-ccw" size={18}/></button>
+                                </div>
+                                <div className="text-6xl font-mono font-black text-slate-700 tracking-widest bg-slate-50 py-3 rounded-2xl w-full text-center border shadow-inner font-black">{formatTime(timerLeft)}</div>
+                            </div>
+                            
+                            <div className="bg-white/95 backdrop-blur p-6 rounded-[2rem] shadow-lg border border-slate-100 flex flex-col items-center justify-center font-black">
+                                <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 flex gap-2"><Icon name="sparkles"/> Vòng quay ngẫu nhiên</h3>
+                                <div className="flex items-center gap-4 justify-center mb-6">
+                                    <span className="text-[11px] font-bold uppercase text-slate-400">Số lượng:</span>
+                                    <div className="flex items-center gap-3 bg-slate-100 px-4 py-2 rounded-full border shadow-inner font-black">
+                                        <button onClick={()=>setPickerCount(Math.max(1, pickerCount-1))} className="text-xl font-black w-8">-</button>
+                                        <span className="font-mono text-2xl font-black w-12 text-center">{pickerCount}</span>
+                                        <button onClick={()=>setPickerCount(Math.min(students.length || 1, pickerCount+1))} className="text-xl font-black w-8">+</button>
+                                    </div>
+                                    <div className="text-[10px] font-black text-slate-400 uppercase bg-white px-2 py-1 rounded-md border shadow-sm font-mono tracking-tighter font-black font-black">Kho: {pickerPool.length}</div>
+                                </div>
+                                <button onClick={pickRandom} className="shiny-btn bg-gradient-to-r from-yellow-400 to-orange-500 text-yellow-950 w-full py-4 rounded-2xl font-black shadow-xl text-xl flex justify-center gap-3 active:scale-95 transition-all uppercase tracking-tighter italic font-black"><Icon name="grid" size={24}/> QUAY NGAY</button>
+                            </div>
+                        </div>
+
+                        {selectionActive && (
+                            <div className="bg-slate-800 text-white p-4 rounded-3xl shadow-2xl flex flex-wrap items-center justify-between gap-4 animate-[zoomIn_0.3s_ease] border-b-4 border-slate-900 font-black">
+                                <div className="flex items-center gap-4 font-black">
+                                    <div className="bg-indigo-500 px-4 py-2 rounded-xl font-black text-xs uppercase tracking-widest flex items-center gap-2 shadow-inner">
+                                        <Icon name="check-circle-2" size={14}/> Đã chọn: {selectedIds.length}
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <button onClick={()=>setSelectedIds(students.map(s=>s.id))} className="text-[9px] font-black uppercase bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg border border-white/10 transition-all">Chọn hết</button>
+                                        <button onClick={()=>setSelectedIds([])} className="text-[9px] font-black uppercase bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg border border-white/10 transition-all">Bỏ chọn</button>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-3 font-black">
+                                    <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest font-bold">CỘNG TRỪ:</span>
+                                    <button onClick={()=>handleBatchScoreUpdate(-5)} className="bg-red-50 hover:bg-red-600 w-12 h-10 rounded-lg font-black text-sm shadow-lg transition-all active:scale-90 font-black">-5</button>
+                                    <button onClick={()=>handleBatchScoreUpdate(-1)} className="bg-slate-600 hover:bg-slate-500 w-12 h-10 rounded-lg font-black text-sm shadow-lg transition-all active:scale-90 font-black">-1</button>
+                                    <button onClick={()=>handleBatchScoreUpdate(1)} className="bg-blue-500 hover:bg-blue-600 w-12 h-10 rounded-lg font-black text-sm shadow-lg transition-all active:scale-90 font-black">+1</button>
+                                    <button onClick={()=>handleBatchScoreUpdate(5)} className="bg-green-500 hover:bg-green-600 w-12 h-10 rounded-lg font-black text-sm shadow-lg transition-all active:scale-90 font-black">+5</button>
+                                    <div className="flex items-center gap-2 ml-3">
+                                        <input type="number" value={batchCustomInput} onChange={e=>setBatchCustomInput(e.target.value)} placeholder="0" className="w-24 text-center border-2 border-slate-600 rounded-xl px-2 py-2 font-black outline-none focus:border-indigo-400 bg-slate-700 text-white text-xl shadow-inner font-mono font-black" onKeyDown={e=>e.key==='Enter' && applyBatchCustomScore()}/>
+                                        <button onClick={applyBatchCustomScore} className="bg-indigo-600 text-white p-2.5 rounded-xl shadow-md hover:bg-indigo-700 active:scale-90 transition-all font-black"><Icon name="check" size={24}/></button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* STUDENT LIST */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-12 font-black">
+                            {students.map(st => {
+                                const info = getLevelInfo(st.score);
+                                const avatar = getStudentImage(st.score, st.gender);
+                                const isSelected = selectedIds.includes(st.id);
+                                return (
+                                    <div key={st.id} onClick={()=>selectionActive && updateScore(st.id, 0)} className={`glass-card relative rounded-[2.5rem] p-5 flex flex-col items-center border-t-8 transition-all duration-300 ${isSelected && selectionActive ? 'border-indigo-500 ring-4 ring-indigo-50 scale-[1.05]' : ''}`} style={{ borderTopColor: isSelected && selectionActive ? undefined : info.borderColor }}>
+                                        {selectionActive && isSelected && <div className="absolute top-4 right-4 text-indigo-600 transition-all duration-300"><Icon name="check-circle-2" size={32} /></div>}
+                                        {info.name === "Vua" && !selectionActive && <div className="absolute -top-4 -right-2 text-4xl animate-bounce z-10">👑</div>}
+                                        
+                                        {!selectionActive && (
+                                            <button onClick={(e)=>{ e.stopPropagation(); requestDeleteStudent(st); }} className="absolute top-3 right-3 text-slate-300 hover:text-red-500 p-2 rounded-full transition-all bg-white shadow-sm z-30">
+                                                <Icon name="trash-2" size={16}/>
+                                            </button>
+                                        )}
+
+                                        <div className="flex flex-col items-center gap-3 mb-4 mt-2"> 
+                                            <div className={`w-40 h-40 rounded-full border-[8px] overflow-hidden shadow-xl transition-all ${isSelected && selectionActive ? 'ring-4 ring-indigo-100' : ''}`} style={{borderColor: isSelected && selectionActive ? '#6366f1' : info.borderColor, background: 'transparent'}}><img src={avatar} className="w-full h-full object-cover font-black" alt={st.name}/></div>
+                                            <div className="text-center w-full px-2">
+                                                <h3 className="font-alata text-4xl font-bold text-slate-800 break-words min-h-[4rem] flex items-center justify-center uppercase leading-none tracking-tighter font-black font-black">{st.name}</h3>
+                                                <div className="flex items-center justify-center gap-2 mt-1">
+                                                   <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border font-black">{info.name}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="w-full space-y-3 font-black">
+                                            <div className="flex justify-between text-[10px] text-slate-400 font-bold mb-1 uppercase tracking-tighter"><span>Điểm: {st.score} / {info.nextScore}</span></div>
+                                            <div className="h-3 bg-slate-100 rounded-full overflow-hidden border p-0.5 shadow-inner"><div className="h-full bg-indigo-500 rounded-full transition-all duration-700 shadow-sm" style={{width: `${info.progress}%`}}></div></div>
+                                            <div className="flex justify-between items-center pt-2 border-t border-slate-50">
+                                                <button onClick={(e)=>{e.stopPropagation(); updateScore(st.id, -5)}} className="text-red-600 font-bold text-xs bg-red-50 px-2 py-1.5 rounded-xl hover:bg-red-100 shadow-sm font-black">-5</button>
+                                                <span className="font-mono text-3xl font-black text-slate-800 drop-shadow-sm font-black">{st.score}</span>
+                                                <button onClick={(e)=>{e.stopPropagation(); updateScore(st.id, 5)}} className="text-green-600 font-bold text-xs bg-green-50 px-2 py-1.5 rounded-xl hover:bg-green-100 shadow-sm font-black">+5</button>
+                                            </div>
+                                            {!selectionActive && (
+                                                <div className="flex items-center gap-1.5 mt-1 font-black" onClick={e=>e.stopPropagation()}>
+                                                    <input type="number" placeholder="0" className="flex-1 text-center border border-slate-200 rounded-xl text-xs px-1 py-1 focus:ring-2 focus:ring-indigo-300 outline-none font-bold shadow-inner font-mono font-black" value={customInputs[st.id] || ""} onChange={e => setCustomInputs({...customInputs, [st.id]: e.target.value})} onKeyDown={e=>e.key==='Enter' && applyCustomScore(st.id)}/>
+                                                    <button onClick={()=>applyCustomScore(st.id)} className="bg-indigo-600 text-white p-2 rounded-xl shadow-lg hover:bg-indigo-700 active:scale-95 transition-all font-black"><Icon name="check" size={12}/></button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        {/* ADMIN CENTER */}
+                        <section className="glass-panel rounded-[2.5rem] p-12 shadow-2xl mt-16 border-2 border-indigo-50 text-center relative overflow-hidden font-black">
+                            <h2 className="text-[10px] font-black text-slate-400 uppercase mb-10 tracking-[0.5em] flex justify-center items-center gap-3">
+                                <Icon name="pen-tool" size={24}/> TRUNG TÂM QUẢN LÝ
+                            </h2>
+                            <div className="flex flex-wrap justify-center gap-6 font-black">
+                                <button onClick={()=>setShowLevelSettings(true)} className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-10 py-5 rounded-3xl font-black flex gap-4 border shadow-md transition-all text-base active:scale-95 font-black"><Icon name="settings" size={22}/> Cài đặt cấp bậc</button>
+                                
+                                <div className="flex gap-3 p-1 bg-slate-200/50 rounded-3xl font-black">
+                                    <button onClick={()=>toggleTopIndividual('monthly')} className="shiny-btn bg-yellow-400 text-yellow-950 px-10 py-5 rounded-3xl font-black flex gap-4 hover:bg-yellow-500 shadow-lg text-base active:scale-95 font-black"><Icon name="trophy" size={22}/> Cá nhân Anh tài (Tháng)</button>
+                                    <button onClick={()=>toggleTopGroup('monthly')} className="shiny-btn bg-orange-500 text-white px-10 py-5 rounded-3xl font-black flex gap-4 hover:bg-orange-600 shadow-lg text-base active:scale-95 font-black"><Icon name="shield" size={22}/> Biệt đội Anh hùng (Tháng)</button>
+                                </div>
+
+                                <div className="flex gap-3 p-1 bg-indigo-100/50 rounded-3xl font-black">
+                                    <button onClick={()=>toggleTopIndividual('weekly')} className="shiny-btn bg-indigo-600 text-white px-10 py-5 rounded-3xl font-black flex gap-4 hover:bg-indigo-700 shadow-lg text-base active:scale-95 font-black"><Icon name="award" size={22}/> Cá nhân Anh tài (Tuần)</button>
+                                    <button onClick={()=>toggleTopGroup('weekly')} className="shiny-btn bg-pink-600 text-white px-10 py-5 rounded-3xl font-black flex gap-4 hover:bg-pink-700 shadow-lg text-base active:scale-95 font-black font-black font-black"><Icon name="users" size={22}/> Biệt đội Anh hùng (Tuần)</button>
+                                </div>
+
+                                <button onClick={()=>setShowGroupModal(true)} className="bg-green-600 hover:bg-green-700 text-white px-10 py-5 rounded-3xl font-black flex gap-4 shadow-lg transition-all text-base active:scale-95 font-black"><Icon name="settings-2" size={22}/> Điều phối Nhóm</button>
+                                <button onClick={()=>{setSelectionActive(!selectionActive); setSelectedIds([])}} className={`px-10 py-5 rounded-3xl font-black flex gap-4 transition-all shadow-lg text-base active:scale-95 font-black ${selectionActive?'bg-slate-800 text-white':'bg-indigo-600 text-white hover:bg-indigo-700'}`}>
+                                    <Icon name={selectionActive?'x':'check-square'} size={22}/> {selectionActive?'Tắt chọn nhiều':'Chọn nhiều'}
+                                </button>
+                                <button onClick={()=>setShowResetModal(true)} className="bg-red-600 hover:bg-red-700 text-white px-10 py-5 rounded-3xl font-black flex gap-4 shadow-lg active:scale-95 transition-all text-base font-black"><Icon name="rotate-ccw" size={22}/> Đặt lại điểm</button>
+                                <button onClick={()=>setShowDeleteAllModal(true)} className="bg-slate-800 hover:bg-black text-white px-10 py-5 rounded-3xl font-black flex gap-4 shadow-lg active:scale-95 transition-all text-base font-black"><Icon name="user-x" size={22}/> Xóa Hết</button>
+                                <button onClick={exportData} className="bg-blue-600 hover:bg-blue-700 text-white px-10 py-5 rounded-3xl font-black flex gap-4 shadow-lg transition-all text-base active:scale-95 font-black"><Icon name="download" size={22}/> Xuất dữ liệu</button>
+                                <label className="bg-amber-600 hover:bg-amber-700 text-white px-10 py-5 rounded-3xl font-black flex gap-4 shadow-lg transition-all text-base active:scale-95 cursor-pointer font-black">
+                                    <Icon name="upload" size={22}/> Nhập dữ liệu
+                                    <input type="file" className="hidden" accept=".json" onChange={importData} />
+                                </label>
+                            </div>
+                        </section>
+                    </main>
+
+                    {/* OVERLAYS: CELEBRATION */}
+                    {celebrationNames.length > 0 && (
+                        <div className="fixed inset-0 bg-black/40 backdrop-blur z-[500] flex flex-col items-center justify-between p-6 animate-[zoomIn_0.5s_ease]" onClick={()=>setCelebrationNames([])}>
+                            <div className="firework top-0 left-0"></div><div className="firework top-0 right-0"></div>
+                            <div className="w-full text-center mt-6 shrink-0 flex flex-col items-center">
+                                <h2 className="font-playfair text-xl md:text-3xl font-black podium-text-gold uppercase leading-none">CHÚC MỪNG</h2>
+                                <h1 className="font-playfair text-3xl md:text-5xl font-black podium-text-red uppercase whitespace-nowrap mt-2">TÂN VƯƠNG XUẤT THẾ</h1>
+                            </div>
+                            <div className="flex flex-wrap justify-center gap-10 mt-auto mb-10 items-end overflow-hidden">
+                                {celebrationNames.map((name, i) => (
+                                    <div key={i} className="flex flex-col items-center animate-float">
+                                        <div className="text-7xl md:text-8xl mb-2 animate-pulse drop-shadow-[0_0_20px_rgba(255,215,0,0.6)]">👑</div>
+                                        <h3 className="text-3xl md:text-6xl font-alata font-black text-white drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] uppercase tracking-tighter italic text-center whitespace-nowrap">{name}</h3>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* RANKING INDIVIDUAL OVERLAY - NO AVATARS */}
+                    {showRankingIndividual && (
+                        <div className="fixed inset-0 bg-black/30 backdrop-blur-md z-[200] flex flex-col items-center justify-start p-4 pt-12 overflow-hidden font-black" onClick={()=>setShowRankingIndividual(false)}>
+                            <button className="absolute top-8 right-8 bg-white/10 hover:bg-white/20 text-white p-3 rounded-full border border-white/20 z-[210] transition-transform active:scale-90 font-black"><Icon name="x" size={32}/></button>
+                            <div className="w-full text-center shrink-0 flex flex-col items-center font-black">
+                                <h2 className="font-playfair text-xl md:text-2xl font-black podium-text-gold uppercase leading-none font-black">CHÚC MỪNG</h2>
+                                <h2 className="font-playfair text-3xl md:text-6xl font-black podium-text-red animate-pulse mt-2 uppercase tracking-tight whitespace-nowrap font-black font-black font-black">CÁ NHÂN ANH TÀI {rankingPeriod === 'weekly' ? 'TUẦN' : 'THÁNG'}</h2>
+                            </div>
+                            <div className="flex flex-row flex-nowrap justify-center items-end gap-2 md:gap-6 w-full max-w-6xl mx-auto px-4 mt-auto mb-0 align-bottom pb-4 font-black">
+                                {sortedStudentsRanking.slice(0, 5).map((st, idx) => {
+                                    const rankConfigs = [{ h: 180, color: 'from-yellow-400 via-yellow-500 to-yellow-600', order: 'order-3' }, { h: 150, color: 'from-slate-200 via-slate-300 to-slate-400', order: 'order-2' }, { h: 130, color: 'from-amber-600 via-amber-700 to-amber-800', order: 'order-4' }, { h: 110, color: 'from-indigo-400 to-indigo-600', order: 'order-1' }, { h: 90, color: 'from-slate-600 to-slate-800', order: 'order-5' }];
+                                    const r = rankConfigs[idx];
+                                    const score = getScoreInPeriod(st, rankingPeriod);
+                                    return (
+                                        <div key={st.id} className={`flex flex-col items-center justify-end ${r.order} flex-shrink-0 w-[140px] md:w-[240px] font-black font-black`}>
+                                            {idx===0 && <div className="text-6xl mb-4 animate-pulse">👑</div>}
+                                            <div className={`w-full bg-gradient-to-b ${r.color} rounded-t-[2rem] p-1 shadow-xl relative transition-all duration-500 font-black`} style={{height: `${r.h}px`}}>
+                                                <div className="absolute -top-5 left-1/2 -translate-x-1/2 w-10 h-10 bg-white rounded-full flex items-center justify-center font-black text-slate-900 text-sm shadow-xl ring-2 ring-black/10 z-20 font-mono font-black font-black">#{idx+1}</div>
+                                                <div className="bg-black/40 backdrop-blur-xl w-full h-full rounded-t-[1.8rem] p-4 flex flex-col items-center border-t border-white/20 shadow-inner overflow-hidden justify-center font-black">
+                                                    <h3 className="font-playfair text-xl md:text-3xl font-black text-white break-words whitespace-normal leading-tight text-center w-full px-1 font-black">{st.name}</h3>
+                                                    <div className="text-yellow-400 font-mono font-black text-xl md:text-3xl mt-2 font-black font-black font-black">{score}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* TOP RANKING MODAL (GROUP) */}
+                    {showRankingGroup && (
+                        <div className="fixed inset-0 bg-black/20 backdrop-blur z-[200] flex flex-col items-center justify-start p-4 pt-10 overflow-hidden font-black" onClick={()=>setShowRankingGroup(false)}>
+                            <button className="absolute top-8 right-8 bg-white/10 hover:bg-white/20 text-white p-3 rounded-full border border-white/20 z-[210] shadow-2xl font-black"><Icon name="x" size={24}/></button>
+                            <div className="w-full text-center shrink-0 flex flex-col items-center font-black">
+                                <h2 className="font-playfair text-xl md:text-2xl font-black podium-text-gold uppercase leading-none font-black font-black">CHÚC MỪNG</h2>
+                                <h2 className="font-playfair text-3xl md:text-6xl font-black podium-text-red animate-pulse mt-2 uppercase tracking-tight whitespace-nowrap font-black font-black">BIỆT ĐỘI ANH HÙNG {rankingPeriod === 'weekly' ? 'TUẦN' : 'THÁNG'}</h2>
+                            </div>
+                            <div className="flex flex-row flex-nowrap justify-center items-end gap-6 w-full max-w-5xl mx-auto px-10 mt-auto mb-0 align-bottom pb-4 font-black">
+                                {sortedGroupsRanking.slice(0, 3).map((group, idx) => {
+                                    const total = getGroupScoreInPeriod(group, rankingPeriod);
+                                    const gPodium = [{ h: 260, c: 'from-orange-500 to-red-700', o: 'order-2' }, { h: 220, c: 'from-slate-400 to-slate-600', o: 'order-1' }, { h: 200, c: 'from-amber-600 to-amber-800', o: 'order-3' }];
+                                    const gr = gPodium[idx];
+                                    return (
+                                        <div key={group.id} className={`flex flex-col items-center justify-end ${gr.o} relative w-[220px] md:w-[320px] flex-shrink-0 transition-all duration-700 font-black`}>
+                                            {idx === 0 && <div className="text-6xl mb-6 animate-pulse">🛡️</div>}
+                                            <div className={`w-full bg-gradient-to-b ${gr.c} rounded-t-[2.5rem] p-1 shadow-2xl relative transition-all duration-500 font-black`} style={{height: `${gr.h}px`}}>
+                                                <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 bg-white rounded-full flex items-center justify-center font-black text-slate-950 text-xl shadow-2xl ring-4 ring-black/10 z-20 font-mono font-black">#{idx + 1}</div>
+                                                <div className="bg-black/50 backdrop-blur-md w-full h-full rounded-t-[2.3rem] p-6 flex flex-col items-center border-t border-white/20 shadow-inner overflow-hidden justify-center font-black">
+                                                    <h3 className="font-playfair text-xl md:text-3xl font-black text-white leading-tight mb-3 uppercase text-center w-full italic font-black">{group.name}</h3>
+                                                    <div className="inline-block bg-white text-slate-950 px-8 py-2 rounded-full font-mono font-black text-2xl md:text-4xl shadow-inner mb-6 italic leading-none font-black font-black">{total}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* MODAL: GROUP MANAGEMENT */}
+                    {showGroupModal && (
+                        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[250] flex items-center justify-center p-2">
+                             <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-6xl h-[85vh] flex flex-col border border-slate-200 overflow-hidden relative font-black font-black">
+                                <div className="p-4 border-b flex justify-between items-center bg-white shadow-sm shrink-0 z-20 font-black"><h3 className="text-xl font-black text-slate-800 flex items-center gap-3 uppercase italic leading-none font-bold font-black"><Icon name="users" size={24}/> ĐIỀU PHỐI BIỆT ĐỘI</h3><button onClick={()=>setShowGroupModal(false)} className="hover:bg-slate-100 p-2 rounded-full transition-colors bg-white border border-slate-100 font-black font-black"><Icon name="x" size={24}/></button></div>
+                                <div className="flex-1 overflow-hidden flex flex-col md:flex-row bg-slate-50 h-full font-black">
+                                    <div className="md:w-1/4 bg-white border-r overflow-y-auto p-4 custom-scrollbar h-full shrink-0 font-black">
+                                        <h4 className="font-black text-slate-400 uppercase text-[10px] mb-4 sticky top-0 bg-white border-b py-2 tracking-widest font-black z-10 uppercase font-black">CHIẾN BINH TỰ DO</h4>
+                                        {students.filter(s => !isStudentInAnyGroup(s.id)).map(s => (
+                                            <div key={s.id} onClick={()=> { if(groupSelectedStudents.includes(s.id)) setGroupSelectedStudents(p=>p.filter(x=>x!==s.id)); else setGroupSelectedStudents(p=>[...p, s.id]); }} className={`p-3 rounded-2xl border mb-2 cursor-pointer flex justify-between items-center transition-all ${groupSelectedStudents.includes(s.id)?'bg-indigo-50 border-indigo-500 shadow-sm ring-4 ring-indigo-50 scale-[1.02] font-black':'border-slate-100 hover:border-slate-300 font-black'}`}><div className="flex flex-col font-black"><span className="font-black text-slate-700 text-base uppercase font-bold font-black leading-none">{s.name}</span><span className="text-[12px] font-black text-indigo-500 uppercase font-mono mt-1 font-black font-black">ĐIỂM: {s.score}</span></div><Icon name={groupSelectedStudents.includes(s.id)?'check-square':'square'} size={24} className={groupSelectedStudents.includes(s.id)?'text-indigo-600 font-black':'text-slate-200'}/></div>
+                                        ))}
+                                    </div>
+                                    <div className="md:w-3/4 flex flex-col h-full bg-slate-50 overflow-hidden font-black">
+                                        <div className="p-6 border-b flex gap-4 bg-white shadow-md z-10 shrink-0 font-black"><input type="text" placeholder="Tên biệt đội mới..." value={newGroupName} onChange={e=>setNewGroupName(e.target.value)} className="flex-1 border-2 border-slate-100 rounded-xl px-4 py-3 font-bold outline-none focus:border-indigo-400 shadow-inner bg-slate-50 text-xl font-mono font-black"/><button onClick={handleAddGroup} className="bg-green-600 hover:bg-green-700 text-white px-10 rounded-2xl font-black shadow-lg transition-all active:scale-95 uppercase text-sm font-black font-black">TẠO ĐỘI</button></div>
+                                        <div className="flex-1 p-8 overflow-y-auto grid grid-cols-1 lg:grid-cols-2 gap-8 content-start custom-scrollbar h-full font-black">
+                                            {sortedGroups.map((g, idx) => {
+                                                const theme = GROUP_THEMES[idx % 10]; 
+                                                return (
+                                                    <div key={g.id} className={`bg-white rounded-[2rem] shadow-xl border-2 ${theme.border} p-5 flex flex-col transition-all hover:shadow-2xl h-fit font-black`}>
+                                                        <div className="flex justify-between items-start mb-2 font-black">
+                                                            <div className={`font-black text-2xl md:text-3xl uppercase tracking-tighter italic bg-gradient-to-r ${theme.bg} bg-clip-text text-transparent break-words max-w-[85%] leading-tight font-black font-black font-black`}>{g.name}</div>
+                                                            <button onClick={()=>handleDeleteGroup(g.id)} className="text-slate-200 hover:text-red-500 p-1.5 transition-colors font-black"><Icon name="trash-2" size={18}/></button>
+                                                        </div>
+                                                        <div className={`text-[12px] font-black ${theme.accent} mb-4 px-4 py-1 rounded-full inline-block self-start shadow-sm tracking-widest uppercase font-mono font-black font-black`}>TỔNG ĐIỂM: {getGroupLifetimeScore(g)}</div>
+                                                        <div className="bg-slate-50 rounded-[1rem] p-3 mb-4 flex flex-wrap gap-2 content-start overflow-y-auto min-h-[100px] max-h-[180px] shadow-inner border border-slate-100 scrollbar-hide font-mono">
+                                                            {g.members.length === 0 && <div className="w-full text-center py-6 text-slate-300 text-xs italic uppercase tracking-widest font-black">Biệt đội trống...</div>}
+                                                            {g.members.map(mId => { 
+                                                                const m = students.find(s=>s.id===mId); 
+                                                                return m ? <span key={mId} className="bg-white border-2 border-slate-100 px-3 py-1 rounded-xl text-base font-black flex items-center gap-2 shadow-sm text-slate-700 uppercase font-black font-black"><span>{m.name} ({m.score})</span><button onClick={() => setGroups(prev => prev.map(gr => gr.id === g.id ? {...gr, members: gr.members.filter(mi => mi !== mId)} : gr))} className="text-red-300 hover:text-red-600 transition-colors scale-125 font-black">×</button></span> : null; 
+                                                            })}
+                                                        </div>
+                                                        <button onClick={()=> { const updated = groups.map(gr => gr.id === g.id ? {...gr, members: [...new Set([...gr.members, ...groupSelectedStudents])]} : gr); setGroups(updated); setGroupSelectedStudents([]); }} disabled={groupSelectedStudents.length===0} className={`w-full py-4 border-4 border-dashed ${theme.border} ${theme.accent.split(' ')[1]} text-[14px] font-black rounded-2xl disabled:opacity-20 transition-all uppercase tracking-widest mb-4 italic font-black font-black`}>THÊM CHIẾN BINH ĐÃ CHỌN</button>
+                                                        <div className="grid grid-cols-4 gap-2 font-black font-black">
+                                                            <button onClick={()=>handleGroupScoreUpdate(g.id, -5)} className="bg-red-50 text-red-600 py-3 rounded-xl font-black text-lg shadow-sm active:scale-90 font-black">-5</button>
+                                                            <button onClick={()=>handleGroupScoreUpdate(g.id, -1)} className="bg-slate-100 text-slate-600 py-3 rounded-xl font-black text-lg shadow-sm active:scale-90 font-black font-black font-black font-black">-1</button>
+                                                            <button onClick={()=>handleGroupScoreUpdate(g.id, 1)} className="bg-blue-50 text-blue-600 py-3 rounded-xl font-black text-lg shadow-sm active:scale-90 font-black font-black font-black">+1</button>
+                                                            <button onClick={()=>handleGroupScoreUpdate(g.id, 5)} className="bg-green-50 text-green-600 py-3 rounded-xl font-black text-lg shadow-sm active:scale-90 font-black font-black font-black">+5</button>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                </div>
+                             </div>
+                        </div>
+                    )}
+
+                    {/* RANDOM PICKER MODAL */}
+                    {showPickerModal && (
+                        <div className="fixed inset-0 bg-black/90 backdrop-blur-sm z-[300] flex items-center justify-center overflow-hidden">
+                            <div className="bg-white w-full h-full flex flex-col relative animate-[zoomIn_0.2s_ease] font-black font-black font-black">
+                                <div className="bg-gradient-to-r from-yellow-400 via-orange-400 to-yellow-400 p-3 flex justify-between items-center shrink-0 shadow-xl z-20 font-black"><h2 className="text-xl md:text-2xl font-black text-yellow-950 flex items-center gap-3 uppercase italic tracking-tighter font-bold font-black font-black"><Icon name="sparkles" size={24} className="animate-pulse font-black font-black font-black"/> Vòng Quay Tri Thức</h2><button onClick={()=>setShowPickerModal(false)} className="bg-black/10 hover:bg-black/20 p-2 rounded-full transition-all text-white font-black font-black"><Icon name="x" size={24}/></button></div>
+                                <div className="p-4 bg-slate-50 border-b flex flex-wrap items-center justify-center gap-6 shadow-sm z-10 shrink-0 font-black font-black">
+                                    <div className="flex items-center gap-3 font-black font-black font-black"><span className="font-black text-slate-500 uppercase tracking-widest text-base font-bold font-black font-black">CỘNG TRỪ ĐIỂM:</span><div className="flex bg-white rounded-xl shadow-sm border border-slate-200 p-1 font-black font-black font-black"><button onClick={()=>handlePickerBatchUpdate(-5)} className="bg-red-50 text-red-600 w-14 h-11 rounded-lg font-black text-xl hover:bg-red-100 transition-all font-black font-black">-5</button><button onClick={()=>handlePickerBatchUpdate(-1)} className="bg-slate-50 text-slate-500 w-14 h-11 rounded-lg font-black text-xl hover:bg-slate-100 transition-all font-black font-black font-black">-1</button><button onClick={()=>handlePickerBatchUpdate(1)} className="bg-blue-50 text-blue-500 w-14 h-11 rounded-lg font-black text-xl hover:bg-blue-100 transition-all font-black font-black font-black font-black">+1</button><button onClick={()=>handlePickerBatchUpdate(5)} className="bg-green-50 text-green-600 w-14 h-11 rounded-lg font-black text-xl hover:bg-green-100 transition-all font-black font-black font-black">+5</button></div><div className="flex items-center gap-2 ml-2 font-black font-black font-black"><input type="number" value={pickerCustomInput} onChange={e=>setPickerCustomInput(e.target.value)} placeholder="0" className="w-24 text-center border-2 border-slate-200 rounded-xl px-2 py-2 font-black outline-none focus:border-indigo-500 shadow-inner bg-white text-2xl font-mono font-black font-black" onKeyDown={e=>e.key==='Enter' && applyPickerCustomScore()}/><button onClick={applyPickerCustomScore} className="bg-indigo-600 text-white p-2.5 rounded-xl shadow-md hover:bg-indigo-700 active:scale-90 transition-all font-black font-black font-black"><Icon name="check" size={24}/></button></div></div>
+                                    <div className="hidden md:block w-px h-8 bg-slate-300 font-black font-black font-black"></div>
+                                    <div className="flex gap-4 font-black font-black font-black font-black"><button onClick={()=>setPickerSelectedIds(pickerSelectedIds.length === pickerPicked.length ? [] : pickerPicked.map(s => s.id))} className="text-base font-black text-indigo-600 underline underline-offset-4 decoration-2 uppercase tracking-widest font-bold font-black">Tất cả / Bỏ chọn</button><button onClick={pickRandom} className="shiny-btn bg-orange-500 text-white px-8 py-3 rounded-2xl font-black shadow-xl transition-all uppercase italic text-sm font-black font-black font-black">Quay tiếp</button></div>
+                                </div>
+                                <div className="p-8 flex-1 overflow-y-auto bg-slate-100 flex items-start justify-center custom-scrollbar h-full font-black font-black">
+                                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 w-full max-w-[1400px] h-fit pb-20 font-black font-black">
+                                        {pickerPicked.map((s, i) => { const info = getLevelInfo(s.score); const isSel = pickerSelectedIds.includes(s.id); return (
+                                            <div key={s.id + '-' + i} onClick={()=> !isPicking && (pickerSelectedIds.includes(s.id) ? setPickerSelectedIds(p=>p.filter(x=>x!==s.id)) : setPickerSelectedIds(p=>[...p, s.id]))} className={`shuffle-item bg-white rounded-[2rem] p-5 shadow-lg border-2 flex flex-col items-center gap-3 cursor-pointer relative ${isSel && !isPicking ? 'border-indigo-500 ring-4 ring-indigo-100 shadow-indigo-200 font-black font-black' : 'border-slate-100 font-black'} ${isPicking ? 'shaking' : ''}`}>{isSel && !isPicking && <div className="absolute top-3 right-3 text-indigo-600 font-black font-black font-black"><Icon name="check-circle-2" size={24}/></div>}<div className="w-20 h-20 md:w-32 md:h-32 rounded-full border-[4px] overflow-hidden shadow-sm bg-transparent border-white/50 font-black font-black"><img src={getStudentImage(s.score, s.gender)} className="w-full h-full object-cover font-black font-black" alt={s.name}/></div><div className="w-full text-center px-1 font-black font-black"><h3 className="text-xl md:text-3xl font-black text-slate-800 break-words whitespace-normal leading-tight w-full font-alata uppercase font-bold font-black font-black">{s.name}</h3><div className="font-mono text-4xl md:text-6xl font-black text-indigo-600 italic leading-none mt-2 font-black font-black">{s.score}</div></div></div>
+                                        ); })}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* DELETE INDIVIDUAL CONFIRMATION MODAL */}
+                    {showDeleteConfirm && (
+                        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[600] flex items-center justify-center p-4 font-black">
+                            <div className="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-4 border-slate-100 animate-[zoomIn_0.3s_ease] font-black">
+                                <Icon name="alert-circle" size={48} className="text-red-600 mx-auto mb-4 font-black font-black font-black" />
+                                <h3 className="text-xl font-black text-slate-800 mb-2 uppercase tracking-tighter font-black">XÁC NHẬN XÓA?</h3>
+                                <p className="text-slate-500 text-sm mb-6 uppercase tracking-widest leading-relaxed font-black font-black font-black">
+                                    Bạn có chắc muốn xóa <span className="text-red-600 font-black font-black font-black">"{studentToDelete?.name}"</span>? Mọi dữ liệu về điểm số sẽ mất vĩnh viễn.
+                                </p>
+                                <div className="flex gap-3">
+                                    <button onClick={()=>setShowDeleteConfirm(false)} className="flex-1 px-4 py-3 rounded-xl bg-slate-100 font-bold text-slate-600 uppercase text-xs font-black font-black">Hủy</button>
+                                    <button onClick={confirmDeleteStudent} className="flex-1 px-4 py-3 rounded-xl bg-red-600 font-black text-white uppercase text-xs shadow-lg shadow-red-200 font-black font-black">Đồng ý xóa</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* GLOBAL DELETE MODAL */}
+                    {showDeleteAllModal && (
+                        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[250] flex items-center justify-center p-4 font-black">
+                            <div className="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-4 border-red-800 font-black">
+                                <Icon name="user-x" size={48} className="text-red-800 mx-auto mb-4 font-black font-black font-black font-black font-black" />
+                                <h3 className="text-xl font-black text-slate-800 mb-2 uppercase tracking-tighter font-black">XÓA TẤT CẢ?</h3>
+                                <p className="text-slate-500 text-sm mb-6 font-bold uppercase tracking-widest font-black opacity-60 font-black">Xóa sạch học sinh và nhóm. Không thể khôi phục!</p>
+                                <div className="flex gap-3">
+                                    <button onClick={()=>setShowDeleteAllModal(false)} className="flex-1 px-4 py-3 rounded-xl bg-slate-100 font-bold text-slate-600 uppercase text-xs font-black">Hủy</button>
+                                    <button onClick={()=>{ setStudents([]); setGroups([]); setPickerPool([]); setShowDeleteAllModal(false); }} className="flex-1 px-4 py-3 rounded-xl bg-red-800 font-black text-white uppercase text-xs shadow-lg font-black">XÓA SẠCH</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* RESET MODAL */}
+                    {showResetModal && (
+                        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[250] flex items-center justify-center p-4 font-black">
+                            <div className="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-4 border-red-100 font-black">
+                                <Icon name="rotate-ccw" size={48} className="text-red-500 mx-auto mb-4 font-black" />
+                                <h3 className="text-xl font-black text-slate-800 mb-2 uppercase tracking-tighter font-black">Đặt lại điểm?</h3>
+                                <p className="text-slate-500 text-sm mb-6 font-bold uppercase tracking-widest font-black opacity-60 font-black">Mọi học sinh sẽ trở về 0 điểm.</p>
+                                <div className="flex gap-3 font-black">
+                                    <button onClick={()=>setShowResetModal(false)} className="flex-1 px-4 py-3 rounded-xl bg-slate-100 font-bold text-slate-600 uppercase text-xs font-black">Hủy</button>
+                                    <button onClick={()=>{ setStudents(prev => prev.map(s => ({ ...s, score: 0, logs: [] }))); setShowResetModal(false); }} className="flex-1 px-4 py-3 rounded-xl bg-red-600 font-black text-white uppercase text-xs shadow-lg shadow-red-200 font-black font-black">Đặt lại</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* SETTINGS MODAL */}
+                    {showLevelSettings && (
+                        <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[250] flex items-center justify-center p-4 font-black">
+                            <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg p-8 border-2 border-white overflow-hidden font-black">
+                                <h3 className="text-xl font-black text-slate-800 mb-6 flex items-center gap-3 uppercase italic leading-none font-bold font-black"><Icon name="settings" size={24}/> CẤU HÌNH CẤP BẬC</h3>
+                                <div className="space-y-3 max-h-[50vh] overflow-y-auto pr-2 custom-scrollbar font-black">
+                                    {levels.map((lvl, idx) => (
+                                        <div key={lvl.id} className="flex flex-col gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-100 transition-all hover:border-indigo-300 shadow-inner font-black">
+                                            <div className="flex items-center gap-4 font-black">
+                                                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-md bg-transparent shrink-0 font-black font-black"><img src={lvl.imageMale} className="w-full h-full object-cover font-black" alt={lvl.name}/></div>
+                                                <div className="flex-1 font-black text-base uppercase text-slate-700 tracking-tighter leading-none font-black font-black">{lvl.name}</div>
+                                                <div className="bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-inner font-black">
+                                                   <span className="text-[8px] font-black text-slate-400 block uppercase mb-1 text-center font-bold font-black">Mốc điểm</span>
+                                                   <input type="number" value={lvl.min} onChange={e=>{ const n = [...levels]; n[idx] = { ...n[idx], min: parseInt(e.target.value) || 0 }; setLevels(n); }} className="w-12 text-center font-mono font-black text-indigo-600 outline-none text-xl bg-transparent font-black"/>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="mt-8 flex justify-end gap-4 pt-4 border-t border-slate-100 font-black">
+                                    <button onClick={()=>setShowLevelSettings(false)} className="px-8 py-3 bg-indigo-600 text-white rounded-xl font-black shadow-lg hover:bg-indigo-700 transition-all active:scale-95 text-sm uppercase font-black font-black">HOÀN TẤT</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
